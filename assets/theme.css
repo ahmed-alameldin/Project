@@ -1,0 +1,177 @@
+:root {
+    color-scheme: dark;
+    --electric-yellow: #ffe347;
+    --electric-cyan: #27ddf2;
+    --electric-blue: #268bff;
+}
+
+body {
+    background-color: #08142e;
+}
+
+nav {
+    box-shadow: 0 1px 0 rgba(39, 221, 242, 0.16), 0 8px 32px rgba(0, 0, 0, 0.14);
+}
+
+#home {
+    background: radial-gradient(ellipse at 80% 20%, rgba(38, 139, 255, 0.22), transparent 55%),
+        radial-gradient(ellipse at 8% 85%, rgba(39, 221, 242, 0.1), transparent 50%), #08142e;
+}
+
+#home .hero-title-accent {
+    background-image: linear-gradient(100deg, #fff36b 0%, #ffe347 48%, #ffae42 100%);
+}
+
+#home video {
+    max-height: 100%;
+}
+
+#home .shadow-2xl {
+    max-width: 100%;
+    border-color: rgba(39, 221, 242, 0.55);
+    box-shadow: 0 0 0 8px rgba(38, 139, 255, 0.06), 0 20px 70px rgba(38, 139, 255, 0.23);
+}
+
+nav a[href="#code"], #home a[href="#specs"] {
+    background: var(--electric-yellow);
+    box-shadow: 0 5px 24px rgba(255, 227, 71, 0.18);
+}
+
+nav a[href="#code"]:hover, #home a[href="#specs"]:hover {
+    background: #fff38a;
+}
+
+#home a[href="#gallery"] {
+    border-color: rgba(39, 221, 242, 0.6);
+    color: #7cefff;
+}
+
+#about .group {
+    border-top: 3px solid var(--electric-yellow);
+    background: linear-gradient(145deg, #173357, #102545);
+}
+
+#about .group:nth-child(2) { border-top-color: var(--electric-cyan); }
+#about .group:nth-child(3) { border-top-color: #9d8aff; }
+#about .group:nth-child(2) i { color: var(--electric-cyan); }
+#about .group:nth-child(3) i { color: #b2a3ff; }
+#about .group:hover i { color: #08142e; }
+
+#gallery {
+    background: radial-gradient(ellipse at 100% 20%, rgba(38, 139, 255, 0.1), transparent 60%), #08142e;
+}
+
+#gallery [role="button"] {
+    border-color: rgba(66, 137, 208, 0.55);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+#gallery [role="button"]:hover, #gallery [role="button"]:focus-visible {
+    border-color: var(--electric-yellow);
+    box-shadow: 0 8px 32px rgba(39, 221, 242, 0.15);
+}
+
+.team-section {
+    border-top: 1px solid rgba(39, 221, 242, 0.22);
+    border-bottom: 1px solid rgba(39, 221, 242, 0.16);
+    background: radial-gradient(ellipse at 50% 0, rgba(38, 139, 255, 0.2), transparent 65%), #0b1c3b;
+}
+
+.team-eyebrow {
+    margin-bottom: 0.85rem;
+    color: var(--electric-cyan);
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+}
+
+.supervision-panel {
+    padding: 1.75rem 2rem;
+    border: 1px solid rgba(255, 227, 71, 0.38);
+    border-radius: 1rem;
+    background: linear-gradient(115deg, rgba(255, 227, 71, 0.08), rgba(39, 221, 242, 0.06));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+}
+
+.supervision-label {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.supervision-label i {
+    color: var(--electric-yellow);
+    font-size: 1.75rem;
+}
+
+.supervisor-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.5rem;
+    color: #fff4a0;
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.team-list-heading {
+    margin: 2.25rem 0 1rem;
+    color: #e0eafa;
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.team-grid li {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem;
+    border: 1px solid #29567c;
+    border-radius: 0.8rem;
+    background: linear-gradient(125deg, #14345a, #102849);
+    color: #fff;
+    font-size: 1.0625rem;
+    font-weight: 600;
+}
+
+.team-initials {
+    display: grid;
+    place-items: center;
+    flex: 0 0 2.75rem;
+    height: 2.75rem;
+    border: 1px solid rgba(39, 221, 242, 0.3);
+    border-radius: 50%;
+    background: rgba(39, 221, 242, 0.12);
+    color: #7cefff;
+    font-size: 0.875rem;
+    font-weight: 800;
+}
+
+footer { background: #050f24 !important; }
+footer a { white-space: nowrap; }
+footer > div { gap: 1rem; }
+footer .text-sm { text-align: center; }
+
+@media (max-width: 1023px) {
+    .supervision-panel { flex-direction: column; align-items: flex-start; }
+    .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 639px) {
+    .supervision-panel { padding: 1.5rem; }
+    .supervisor-list { flex-direction: column; gap: 0.75rem; }
+    .team-grid { grid-template-columns: 1fr; }
+}

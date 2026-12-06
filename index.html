@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROBOCAR | Autonomous Line Follower</title>
+    <meta name="description" content="ROBOCAR is a 2026 group robotics project supervised by Dr. Yasmin Elsakkar and Eng. Mohamed Salama. Explore the ESP32 line follower, hardware, gallery, code, and project team.">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <script src="vendor/tailwind.js"></script>
+    <link rel="stylesheet" href="vendor/fontawesome.css">
+    <link rel="stylesheet" href="assets/theme.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            yellow: '#FFE347',
+                            dark: '#08142E',
+                            accent: '#27DDF2'
+                        },
+                        slate: {
+                            900: '#0B1C3B',
+                            800: '#122B50',
+                            700: '#244A72',
+                            600: '#407299',
+                            500: '#94AECF',
+                            400: '#BBCDE6',
+                            300: '#E0EAFA'
+                        },
+                        blue: { 500: '#268BFF' },
+                        green: { 500: '#25E6AD' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        section { scroll-margin-top: 64px; }
+        :focus-visible { outline: 3px solid #FFE347; outline-offset: 5px; }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #fbbf24;
+        }
+        .code-preview {
+            font-family: 'Courier New', Courier, monospace;
+        }
+    </style>
+</head>
+<body class="bg-brand-dark text-slate-300 font-sans">
+
+    
+    <nav class="fixed w-full z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fa-solid fa-microchip text-brand-yellow text-2xl mr-2"></i>
+                    <span class="font-bold text-xl text-white tracking-wider">ROBO<span class="text-brand-yellow">CAR</span></span>
+                </div>
+                <button id="menuToggle" type="button" class="md:hidden text-white p-3 rounded-lg hover:bg-slate-800" aria-label="Open navigation" aria-expanded="false" aria-controls="mobileNav"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#home" class="hover:text-brand-yellow px-3 py-2 rounded-md text-sm font-medium transition-colors">Home</a>
+                        <a href="#about" class="hover:text-brand-yellow px-3 py-2 rounded-md text-sm font-medium transition-colors">About</a>
+                        <a href="#specs" class="hover:text-brand-yellow px-3 py-2 rounded-md text-sm font-medium transition-colors">Components</a>
+                        <a href="#gallery" class="hover:text-brand-yellow px-3 py-2 rounded-md text-sm font-medium transition-colors">Gallery</a>
+                        <a href="#team" class="hover:text-brand-yellow px-3 py-2 rounded-md text-sm font-medium transition-colors">Team</a>
+                        <a href="#code" class="bg-brand-yellow text-brand-dark hover:bg-yellow-400 px-4 py-2 rounded-md text-sm font-bold transition-colors">View Code</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="mobileNav" class="hidden md:hidden px-4 pb-4 border-t border-slate-800">
+            <div class="flex flex-wrap gap-2 pt-3">
+                <a href="#home" class="px-3 py-2 hover:text-brand-yellow">Home</a>
+                <a href="#about" class="px-3 py-2 hover:text-brand-yellow">About</a>
+                <a href="#specs" class="px-3 py-2 hover:text-brand-yellow">Components</a>
+                <a href="#gallery" class="px-3 py-2 hover:text-brand-yellow">Gallery</a>
+                <a href="#team" class="px-3 py-2 hover:text-brand-yellow">Team</a>
+                <a href="#code" class="px-3 py-2 rounded-md bg-brand-yellow text-brand-dark font-bold">View Code</a>
+            </div>
+        </div>
+    </nav>
+
+    
+    <section id="home" class="pt-32 pb-20 relative overflow-hidden">
+        
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden -z-10">
+            <div class="absolute -top-10 -right-10 w-96 h-96 bg-brand-yellow/10 rounded-full blur-3xl"></div>
+            <div class="absolute top-40 -left-20 w-72 h-72 bg-blue-500/10 rounded-full blur-3xl"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center">
+            <div class="md:w-1/2 mb-10 md:mb-0">
+                <div class="inline-block px-3 py-1 mb-4 text-xs font-semibold tracking-wider text-brand-yellow uppercase bg-yellow-900/30 rounded-full">
+                    ESP32 devkit &middot; Group Project &middot; 2026
+                </div>
+                <h1 class="text-4xl md:text-6xl font-extrabold text-white mb-6 leading-tight">
+                    Autonomous <br>
+                    <span class="hero-title-accent text-transparent bg-clip-text bg-gradient-to-r from-brand-yellow to-orange-400">Line Follower</span>
+                </h1>
+                <p class="text-lg text-slate-400 mb-8 max-w-lg">
+                    A high-precision robotics project utilizing a 5-sensor array and PID-like logic to navigate complex tracks autonomously. Powered by ESP32 devkit.
+                </p>
+                <div class="flex gap-4">
+                    <a href="#specs" class="bg-white text-brand-dark px-6 py-3 rounded-lg font-bold hover:bg-slate-200 transition-all flex items-center">
+                        <i class="fa-solid fa-screwdriver-wrench mr-2"></i> Specs
+                    </a>
+                    <a href="#gallery" class="border border-slate-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-slate-800 transition-all">
+                        View Gallery
+                    </a>
+                </div>
+            </div>
+            
+            
+            <div class="md:w-1/2 flex justify-center relative">
+                <div class="relative w-80 h-64 md:w-96 md:h-80 bg-slate-800 rounded-2xl border border-slate-700 shadow-2xl flex items-center justify-center p-4">
+                    <video src="assets/Video.mp4" aria-label="Line follower robot demonstration" poster="assets/car-photo.jpg" autoplay loop muted playsinline controls class="w-full h-auto object-contain rounded-lg">
+                        Your browser does not support the video tag.
+                    </video>
+                    
+                            
+                </div>
+            </div>
+        </div>
+    </section>
+
+    
+    <section id="about" class="py-20 bg-slate-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold text-white">How It Works</h2>
+                <div class="w-20 h-1 bg-brand-yellow mx-auto mt-4 rounded-full"></div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-slate-800 p-8 rounded-xl border border-slate-700 hover:border-brand-yellow transition-all group">
+                    <div class="w-14 h-14 bg-slate-700 rounded-lg flex items-center justify-center mb-6 group-hover:bg-brand-yellow transition-colors">
+                        <i class="fa-solid fa-eye text-2xl text-brand-yellow group-hover:text-brand-dark"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Detection</h3>
+                    <p class="text-slate-400">
+                        Five IR sensors mounted at the front constantly scan the surface contrast to differentiate between the black line and the white floor.
+                    </p>
+                </div>
+
+                <div class="bg-slate-800 p-8 rounded-xl border border-slate-700 hover:border-brand-yellow transition-all group">
+                    <div class="w-14 h-14 bg-slate-700 rounded-lg flex items-center justify-center mb-6 group-hover:bg-brand-yellow transition-colors">
+                        <i class="fa-solid fa-brain text-2xl text-brand-yellow group-hover:text-brand-dark"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Processing</h3>
+                    <p class="text-slate-400">
+                        The Arduino reads the digital inputs from the sensors. Based on which sensor is triggered, it calculates the error correction needed.
+                    </p>
+                </div>
+
+                <div class="bg-slate-800 p-8 rounded-xl border border-slate-700 hover:border-brand-yellow transition-all group">
+                    <div class="w-14 h-14 bg-slate-700 rounded-lg flex items-center justify-center mb-6 group-hover:bg-brand-yellow transition-colors">
+                        <i class="fa-solid fa-gears text-2xl text-brand-yellow group-hover:text-brand-dark"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Actuation</h3>
+                    <p class="text-slate-400">
+                        The L298N motor driver receives PWM signals to adjust the speed of the left and right yellow gear motors to steer the chassis.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    
+    <section id="specs" class="py-20 bg-brand-dark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row gap-12">
+                <div class="md:w-1/2">
+                    <h2 class="text-3xl font-bold text-white mb-6">Hardware <span class="text-brand-yellow">Components</span></h2>
+                    <p class="text-slate-400 mb-8">
+                        The build features a customized double-decker acrylic chassis. The wiring is managed via a breadboard on the top deck, connecting the 5-sensor array to the main controller.
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center p-4 bg-slate-800 rounded-lg border-l-4 border-brand-yellow">
+                            <i class="fa-solid fa-microchip text-slate-400 mr-4"></i>
+                            <div>
+                                <h4 class="font-bold text-white">microcontroller & inference</h4>
+                                <p class="text-xs text-slate-500">ESP32 devkit</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center p-4 bg-slate-800 rounded-lg border-l-4 border-blue-500">
+                            <i class="fa-solid fa-wifi text-slate-400 mr-4"></i>
+                            <div>
+                                <h4 class="font-bold text-white">Input Sensors</h4>
+                                <p class="text-xs text-slate-500">5 channel ir sensor</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center p-4 bg-slate-800 rounded-lg border-l-4 border-red-500">
+                            <i class="fa-solid fa-car-battery text-slate-400 mr-4"></i>
+                            <div>
+                                <h4 class="font-bold text-white">Power Supply</h4>
+                                <p class="text-xs text-slate-500">3x18650 li-ion batteries</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center p-4 bg-slate-800 rounded-lg border-l-4 border-green-500">
+                            <i class="fa-solid fa-battery-full text-slate-400 mr-4"></i>
+                            <div>
+                                <h4 class="font-bold text-white">DC Gear Motors (TT)</h4>
+                                <p class="text-xs text-slate-500">With 65mm Yellow Wheels</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                
+                <div class="md:w-1/2 bg-slate-800 rounded-2xl p-8 border border-slate-700">
+                    <h3 class="text-xl font-bold text-white mb-6">Technical Specifications</h3>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span>Sensor Sensitivity</span>
+                                <span class="text-brand-yellow">Adjustable</span>
+                            </div>
+                            <div class="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
+                                <div class="bg-brand-yellow h-full" style="width: 85%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span>Motor Torque</span>
+                                <span class="text-brand-yellow">0.8 kg.cm</span>
+                            </div>
+                            <div class="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
+                                <div class="bg-blue-500 h-full" style="width: 70%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span>Battery Life</span>
+                                <span class="text-brand-yellow">~45 mins</span>
+                            </div>
+                            <div class="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
+                                <div class="bg-green-500 h-full" style="width: 60%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 pt-8 border-t border-slate-700">
+                        <div class="grid grid-cols-2 gap-4 text-center">
+                            <div class="bg-slate-900 p-4 rounded-lg">
+                                <div class="text-2xl font-bold text-white">5</div>
+                                <div class="text-xs text-slate-500 uppercase">Sensors</div>
+                            </div>
+                            <div class="bg-slate-900 p-4 rounded-lg">
+                                <div class="text-2xl font-bold text-white">5V-9V</div>
+                                <div class="text-xs text-slate-500 uppercase">Input Voltage</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    
+    <section id="gallery" class="py-20 bg-brand-dark relative border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold text-white">Project <span class="text-brand-yellow">Gallery</span></h2>
+                <p class="text-slate-400 mt-4">Visuals of the chassis, wiring, and testing.</p>
+                <div class="w-20 h-1 bg-brand-yellow mx-auto mt-4 rounded-full"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <div role="button" tabindex="0" aria-label="Open car top view" class="group relative overflow-hidden rounded-xl cursor-pointer border border-slate-700" onclick="openModal('assets/car-photo.jpg')">
+                    <img loading="lazy" decoding="async" src="assets/car-photo.jpg" alt="Car Top View" class="w-full h-64 object-cover transform group-hover:scale-110 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <i class="fa-solid fa-magnifying-glass-plus text-white text-3xl"></i>
+                    </div>
+                </div>
+                
+                
+                <div role="button" tabindex="0" aria-label="Open side profile" class="group relative overflow-hidden rounded-xl cursor-pointer border border-slate-700" onclick="openModal('assets/car-photo-2.jpeg')">
+                    <img loading="lazy" decoding="async" src="assets/car-photo-2.jpeg" alt="Side Profile" class="w-full h-64 object-cover transform group-hover:scale-110 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <i class="fa-solid fa-magnifying-glass-plus text-white text-3xl"></i>
+                    </div>
+                </div>
+
+                
+                <div role="button" tabindex="0" aria-label="Open wiring photo" class="group relative overflow-hidden rounded-xl cursor-pointer border border-slate-700" onclick="openModal('assets/car3.jpg')">
+                    <img loading="lazy" decoding="async" src="assets/car3.jpg" alt="Wiring" class="w-full h-64 object-cover transform group-hover:scale-110 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <i class="fa-solid fa-magnifying-glass-plus text-white text-3xl"></i>
+                    </div>
+                </div>
+
+                 
+                 <div role="button" tabindex="0" aria-label="Play sensor testing video" class="group relative overflow-hidden rounded-xl cursor-pointer border border-slate-700" onclick="openModal('assets/Video1.mp4', 'video')">
+                    <img loading="lazy" decoding="async" src="assets/photo5.jpeg" alt="Sensors" class="w-full h-64 object-cover transform group-hover:scale-110 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <i class="fa-solid fa-circle-play text-white text-5xl"></i>
+                    </div>
+                </div>
+
+                 
+                 <div role="button" tabindex="0" aria-label="Play track testing video" class="group relative overflow-hidden rounded-xl cursor-pointer border border-slate-700" onclick="openModal('assets/VideoNo.mp4', 'video')">
+                    <img loading="lazy" decoding="async" src="assets/photo4.jpeg" alt="Track" class="w-full h-64 object-cover transform group-hover:scale-110 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <i class="fa-solid fa-circle-play text-white text-5xl"></i>
+                    </div>
+                </div>
+
+                 
+                  <div role="button" tabindex="0" aria-label="Open final build photo" class="group relative overflow-hidden rounded-xl cursor-pointer border border-slate-700" onclick="openModal('assets/car6.jpeg')">
+                    <img loading="lazy" decoding="async" src="assets/car6.jpeg" alt="Final" class="w-full h-64 object-cover transform group-hover:scale-110 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <i class="fa-solid fa-magnifying-glass-plus text-white text-3xl"></i>
+                    </div>
+                </div> 
+            </div>
+        </div>
+    </section>
+
+    
+    <section id="team" class="team-section py-20" aria-labelledby="team-heading">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <p class="team-eyebrow">Group Project &middot; 2026</p>
+                <h2 id="team-heading" class="text-3xl font-bold text-white">The Team <span class="text-brand-yellow">Behind ROBOCAR</span></h2>
+                <p class="text-slate-400 mt-4 max-w-2xl mx-auto">A group robotics project completed under the supervision of<br class="hidden sm:block"> Dr. Yasmin Elsakkar and Eng. Mohamed Salama.</p>
+                <div class="w-20 h-1 bg-brand-yellow mx-auto mt-4 rounded-full"></div>
+            </div>
+
+            <div class="supervision-panel">
+                <div class="supervision-label"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><h3>Under the supervision of</h3></div>
+                <ul class="supervisor-list">
+                    <li>Dr. Yasmin Elsakkar</li>
+                    <li>Eng. Mohamed Salama</li>
+                </ul>
+            </div>
+
+            <h3 class="team-list-heading">Project team</h3>
+            <ul class="team-grid">
+                <li><span class="team-initials" aria-hidden="true">AA</span><span>Ahmed Ayman</span></li>
+                <li><span class="team-initials" aria-hidden="true">AS</span><span>Abdullah Sabry</span></li>
+                <li><span class="team-initials" aria-hidden="true">HH</span><span>Habiba Hussien</span></li>
+                <li><span class="team-initials" aria-hidden="true">AS</span><span>Azza Sadek</span></li>
+                <li><span class="team-initials" aria-hidden="true">AM</span><span>Amira Mohamed</span></li>
+                <li><span class="team-initials" aria-hidden="true">MT</span><span>Mayar Tamer</span></li>
+            </ul>
+        </div>
+    </section>
+
+    <div role="dialog" aria-modal="true" aria-label="Project media viewer" id="mediaModal" class="fixed inset-0 z-[60] bg-black/90 hidden flex items-center justify-center p-4 backdrop-blur-sm" onclick="closeModal()">
+        <button id="modalClose" aria-label="Close media viewer" class="absolute top-6 right-6 text-white hover:text-brand-yellow transition-colors">
+            <i class="fa-solid fa-xmark text-4xl"></i>
+        </button>
+        <div class="relative" onclick="event.stopPropagation()">
+            <img id="modalImage" src="" alt="Full View" class="hidden max-w-full max-h-[90vh] rounded-lg shadow-2xl border-2 border-slate-700">
+            <video id="modalVideo" controls class="hidden max-w-full max-h-[90vh] rounded-lg shadow-2xl border-2 border-slate-700">
+                <source id="videoSource" src="" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+    </div>
+
+    
+    <section id="code" class="py-20 bg-slate-900">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-white">Arduino Logic</h2>
+                <p class="text-slate-400 mt-2">The core algorithm handling the line detection.</p>
+            </div>
+
+            <div class="bg-[#1e1e1e] rounded-xl overflow-hidden shadow-2xl border border-slate-700">
+                <div class="flex items-center justify-between px-4 py-3 bg-[#252526] border-b border-black">
+                    <div class="flex space-x-2">
+                        <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                    </div>
+                    <span class="text-xs text-slate-400 font-mono">main.ino</span>
+                    <button id="copyButton" aria-live="polite" onclick="copyCode()" class="text-slate-400 hover:text-white transition-colors text-xs">
+                        <i class="fa-regular fa-copy mr-1"></i> Copy
+                    </button>
+                </div>
+                <div class="p-4 overflow-x-auto">
+                    <pre class="text-sm code-preview text-gray-300" id="codeBlock">
+<span class="text-purple-400">#include</span> <span class="text-orange-400">&lt;lil.abdallah1-project-1_inferencing.h&gt;</span>
+
+<span class="text-green-400">// Sensor & Motor Pins</span>
+<span class="text-purple-400">const int</span> irPins[5] = {32, 33, 25, 26, 27};
+<span class="text-purple-400">int</span> sensorValues[5];
+
+<span class="text-purple-400">#define</span> IN1 14 | IN2 12 | IN3 13 | IN4 15
+<span class="text-purple-400">#define</span> ENA 23 | ENB 22
+<span class="text-purple-400">#define</span> LED_R 4 | LED_G 2 | LED_B 17
+
+<span class="text-purple-400">int</span> motorSpeed = 110;
+
+<span class="text-purple-400">void</span> <span class="text-yellow-300">setup</span>() {
+  Serial.<span class="text-blue-400">begin</span>(115200);
+  
+  <span class="text-purple-400">for</span> (<span class="text-purple-400">int</span> i = 0; i &lt; 5; i++) {
+    <span class="text-blue-400">pinMode</span>(irPins[i], INPUT);
+  }
+  
+  <span class="text-blue-400">pinMode</span>(IN1, OUTPUT); <span class="text-blue-400">pinMode</span>(IN2, OUTPUT);
+  <span class="text-blue-400">pinMode</span>(IN3, OUTPUT); <span class="text-blue-400">pinMode</span>(IN4, OUTPUT);
+  <span class="text-blue-400">pinMode</span>(ENA, OUTPUT); <span class="text-blue-400">pinMode</span>(ENB, OUTPUT);
+  <span class="text-blue-400">pinMode</span>(LED_R, OUTPUT); <span class="text-blue-400">pinMode</span>(LED_G, OUTPUT);
+  <span class="text-blue-400">pinMode</span>(LED_B, OUTPUT);
+  
+  stopMotors();
+  setColor(false, false, false);
+}
+
+<span class="text-purple-400">void</span> <span class="text-yellow-300">loop</span>() {
+  <span class="text-gray-500">// Read 5 IR sensors</span>
+  <span class="text-purple-400">for</span> (<span class="text-purple-400">int</span> i = 0; i &lt; 5; i++) {
+    sensorValues[i] = !<span class="text-blue-400">digitalRead</span>(irPins[i]);
+  }
+
+  <span class="text-gray-500">// Prepare features for AI model</span>
+  <span class="text-purple-400">float</span> features[5];
+  <span class="text-purple-400">for</span> (<span class="text-purple-400">int</span> i = 0; i &lt; 5; i++) {
+    features[i] = (<span class="text-purple-400">float</span>)sensorValues[i];
+  }
+
+  signal_t signal;
+  numpy::signal_from_buffer(features, 5, &amp;signal);
+
+  ei_impulse_result_t result = {0};
+  EI_IMPULSE_ERROR res = <span class="text-blue-400">run_classifier</span>(&amp;signal, &amp;result, false);
+
+  <span class="text-gray-500">// Motor decision based on AI predictions</span>
+  <span class="text-purple-400">float</span> forwardProb = result.classification[1].value;
+  <span class="text-purple-400">float</span> leftProb    = result.classification[2].value;
+  <span class="text-purple-400">float</span> rightProb   = result.classification[3].value;
+  <span class="text-purple-400">float</span> stopProb    = result.classification[0].value;
+
+  <span class="text-purple-400">if</span> (stopProb &gt; 0.6) {
+    <span class="text-yellow-300">stopMotors</span>();
+    <span class="text-yellow-300">setColor</span>(true, true, true);
+  } <span class="text-purple-400">else if</span> (forwardProb &gt; 0.6) {
+    <span class="text-yellow-300">moveForward</span>();
+    <span class="text-yellow-300">setColor</span>(false, true, false); <span class="text-gray-500">// Green</span>
+  } <span class="text-purple-400">else if</span> (leftProb &gt; 0.6) {
+    <span class="text-yellow-300">turnLeft</span>();
+    <span class="text-yellow-300">setColor</span>(true, false, false); <span class="text-gray-500">// Red</span>
+  } <span class="text-purple-400">else if</span> (rightProb &gt; 0.6) {
+    <span class="text-yellow-300">turnRight</span>();
+    <span class="text-yellow-300">setColor</span>(false, false, true); <span class="text-gray-500">// Blue</span>
+  }
+  
+  <span class="text-blue-400">delay</span>(150);
+}
+
+<span class="text-green-400">// Motor Control Functions</span>
+<span class="text-purple-400">void</span> <span class="text-yellow-300">moveForward</span>() {
+  <span class="text-blue-400">digitalWrite</span>(IN1, LOW); <span class="text-blue-400">digitalWrite</span>(IN2, HIGH);
+  <span class="text-blue-400">digitalWrite</span>(IN3, LOW); <span class="text-blue-400">digitalWrite</span>(IN4, HIGH);
+  <span class="text-blue-400">analogWrite</span>(ENA, motorSpeed);
+  <span class="text-blue-400">analogWrite</span>(ENB, motorSpeed);
+}
+
+<span class="text-purple-400">void</span> <span class="text-yellow-300">turnLeft</span>() {
+  <span class="text-blue-400">digitalWrite</span>(IN1, HIGH); <span class="text-blue-400">digitalWrite</span>(IN2, LOW);
+  <span class="text-blue-400">digitalWrite</span>(IN3, LOW); <span class="text-blue-400">digitalWrite</span>(IN4, HIGH);
+  <span class="text-blue-400">analogWrite</span>(ENA, motorSpeed / 2);
+  <span class="text-blue-400">analogWrite</span>(ENB, motorSpeed);
+}
+
+<span class="text-purple-400">void</span> <span class="text-yellow-300">setColor</span>(<span class="text-purple-400">bool</span> r, <span class="text-purple-400">bool</span> g, <span class="text-purple-400">bool</span> b) {
+  <span class="text-blue-400">digitalWrite</span>(LED_R, r ? LOW : HIGH);
+  <span class="text-blue-400">digitalWrite</span>(LED_G, g ? LOW : HIGH);
+  <span class="text-blue-400">digitalWrite</span>(LED_B, b ? LOW : HIGH);
+}</pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    
+    <footer class="bg-black py-10 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center">
+            <div class="text-white font-bold text-xl mb-4 md:mb-0">
+                <i class="fa-solid fa-microchip text-brand-yellow mr-2"></i> ROBO<span class="text-brand-yellow">CAR</span>
+            </div>
+            <div class="text-slate-500 text-sm">
+                &copy; 2026 ROBOCAR Group Project. Created for Educational Purposes.
+            </div>
+            <div class="flex space-x-6 mt-4 md:mt-0">
+                <a href="https://github.com/ahmed-alameldin" aria-label="Ahmed Ayman on GitHub" class="text-slate-400 hover:text-white transition-colors"><i class="fa-brands fa-github text-xl mr-2" aria-hidden="true"></i>GitHub</a>
+                
+                
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function copyCode() {
+            const codeText = `#include <lil.abdallah1-project-1_inferencing.h>
+
+// Sensor & Motor Pins
+const int irPins[5] = {32, 33, 25, 26, 27};
+int sensorValues[5];
+
+#define IN1 14
+#define IN2 12
+#define IN3 13
+#define IN4 15
+#define ENA 23
+#define ENB 22
+
+// RGB LED Pins (Common Anode)
+#define LED_R 4
+#define LED_G 2
+#define LED_B 17
+
+int motorSpeed = 110;
+
+void setup() {
+  Serial.begin(115200);
+
+  for (int i = 0; i < 5; i++) {
+    pinMode(irPins[i], INPUT);
+  }
+
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+  pinMode(ENA, OUTPUT);
+  pinMode(ENB, OUTPUT);
+
+  pinMode(LED_R, OUTPUT);
+  pinMode(LED_G, OUTPUT);
+  pinMode(LED_B, OUTPUT);
+
+  stopMotors();
+  setColor(false, false, false);
+  Serial.println("🚀 AI Line Follower Ready!");
+}
+
+void loop() {
+  // Read 5 IR sensors
+  for (int i = 0; i < 5; i++) {
+    sensorValues[i] = !digitalRead(irPins[i]);
+  }
+
+  // Prepare features for AI model
+  float features[5];
+  for (int i = 0; i < 5; i++) {
+    features[i] = (float)sensorValues[i];
+  }
+
+  signal_t signal;
+  numpy::signal_from_buffer(features, 5, &signal);
+
+  ei_impulse_result_t result = {0};
+  EI_IMPULSE_ERROR res = run_classifier(&signal, &result, false);
+
+  // Motor decision based on AI predictions
+  float forwardProb = result.classification[1].value;
+  float leftProb    = result.classification[2].value;
+  float rightProb   = result.classification[3].value;
+  float stopProb    = result.classification[0].value;
+
+  if (stopProb > 0.6) {
+    stopMotors();
+    setColor(true, true, true);
+  } else if (forwardProb > 0.6) {
+    moveForward();
+    setColor(false, true, false);
+  } else if (leftProb > 0.6) {
+    turnLeft();
+    setColor(true, false, false);
+  } else if (rightProb > 0.6) {
+    turnRight();
+    setColor(false, false, true);
+  }
+
+  delay(150);
+}
+
+void moveForward() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+  analogWrite(ENA, motorSpeed);
+  analogWrite(ENB, motorSpeed);
+}
+
+void turnLeft() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+  analogWrite(ENA, motorSpeed / 2);
+  analogWrite(ENB, motorSpeed);
+}
+
+void turnRight() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+  analogWrite(ENA, motorSpeed);
+  analogWrite(ENB, motorSpeed / 2);
+}
+
+void stopMotors() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+  analogWrite(ENA, 0);
+  analogWrite(ENB, 0);
+}
+
+void setColor(bool r, bool g, bool b) {
+  digitalWrite(LED_R, r ? LOW : HIGH);
+  digitalWrite(LED_G, g ? LOW : HIGH);
+  digitalWrite(LED_B, b ? LOW : HIGH);
+}`;
+            navigator.clipboard.writeText(codeText).then(() => {
+                document.getElementById("copyButton").textContent = "Copied!";
+                setTimeout(() => document.getElementById("copyButton").textContent = "Copy", 2000);
+            }).catch(err => {
+                const range = document.createRange();
+                range.selectNodeContents(document.getElementById('codeBlock'));
+                const selection = window.getSelection();
+                selection.removeAllRanges(); selection.addRange(range);
+                document.getElementById('copyButton').textContent = 'Select and copy code';
+            });
+        }
+
+        let modalTrigger = null;
+        function openModal(src, type = 'image') {
+            modalTrigger = document.activeElement;
+            const modal = document.getElementById('mediaModal');
+            const modalImg = document.getElementById('modalImage');
+            const modalVideo = document.getElementById('modalVideo');
+            const videoSource = document.getElementById('videoSource');
+
+            modal.classList.remove('hidden');
+            document.getElementById('modalClose').focus();
+
+            if (type === 'video') {
+                modalImg.classList.add('hidden');
+                modalVideo.classList.remove('hidden');
+                videoSource.src = src;
+                modalVideo.load();
+                modalVideo.play().catch(() => {});
+            } else {
+                modalVideo.classList.add('hidden');
+                modalVideo.pause();
+                modalImg.classList.remove('hidden');
+                modalImg.src = src;
+                modalImg.alt = modalTrigger?.getAttribute('aria-label') || 'Project photo';
+            }
+            
+            document.body.style.overflow = 'hidden'; // Prevent scrolling
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('mediaModal');
+            const modalVideo = document.getElementById('modalVideo');
+            
+            modal.classList.add('hidden');
+            modalVideo.pause();
+            document.body.style.overflow = '';
+            modalTrigger?.focus(); // Restore scrolling
+        }
+        const menuToggle = document.getElementById('menuToggle');
+        const mobileNav = document.getElementById('mobileNav');
+        function closeMenu() { mobileNav.classList.add('hidden'); menuToggle.setAttribute('aria-expanded', 'false'); menuToggle.setAttribute('aria-label', 'Open navigation'); }
+        menuToggle.addEventListener('click', () => {
+            const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
+            mobileNav.classList.toggle('hidden', expanded);
+            menuToggle.setAttribute('aria-expanded', String(!expanded));
+            menuToggle.setAttribute('aria-label', expanded ? 'Open navigation' : 'Close navigation');
+        });
+        mobileNav.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+        document.querySelectorAll('#gallery [role="button"]').forEach(item => item.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); item.click(); }
+        }));
+        document.addEventListener('keydown', event => {
+            const modal = document.getElementById('mediaModal');
+            if (event.key === 'Escape') { if (!modal.classList.contains('hidden')) closeModal(); closeMenu(); }
+            if (event.key === 'Tab' && !modal.classList.contains('hidden')) {
+                const close = document.getElementById('modalClose');
+                const video = document.getElementById('modalVideo');
+                const last = video.classList.contains('hidden') ? close : video;
+                if (event.shiftKey && document.activeElement === close) { event.preventDefault(); last.focus(); }
+                else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); close.focus(); }
+            }
+        });
+    </script>
+</body>
+</html>
