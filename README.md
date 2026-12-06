@@ -19,7 +19,7 @@ Completed under the supervision of **Dr. Yasmin Elsakkar** and **Eng. Mohamed Sa
 
 ## Website features
 
-- Vivid yellow, cyan, and blue styling with responsive layouts.
+- A refreshing light palette of mint, turquoise, sky blue, and warm yellow with responsive layouts.
 - Hardware components and technical specifications.
 - Photo and video gallery with keyboard support.
 - Copyable Arduino code.
